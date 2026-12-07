@@ -44,8 +44,10 @@ Controle simples de **preço e estoque** para pequenos comércios, com aviso qua
 zonestock-mvp/
 ├── README.md
 ├── .gitignore
+├── estoque/        # regras de negócio (preço abaixo do custo, estoque)
+├── tests/          # testes unitários das regras
 ├── prototipo/      # protótipo navegável (HTML) e capturas das 3 telas
-└── docs/           # documentação do projeto (a completar)
+└── docs/           # requisitos e modelo de dados
 ```
 
 ## Protótipo
@@ -54,7 +56,17 @@ Abra `prototipo/prototipo_navegavel.html` em um navegador (de preferência no ce
 
 ## Como executar o projeto
 
-_A ser preenchido quando a implementação em Django estiver disponível (criação do ambiente, instalação das dependências, variáveis de ambiente e migrações)._
+### Testes das regras de negócio
+
+As regras (aviso de preço abaixo do custo, margem e cálculo de estoque) estão em `estoque/regras.py` e usam apenas a biblioteca padrão do Python. Com o Python 3.12 instalado, na raiz do projeto:
+
+```
+python -m unittest discover -s tests -t . -v
+```
+
+### Aplicação web
+
+_A ser preenchido quando a implementação em Django estiver disponível (ambiente virtual, dependências, variáveis de ambiente e migrações)._
 
 ## Autor
 
