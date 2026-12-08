@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZoneStock — Loris Adega</title>
+<style>
+:root{
+  --ink:#17221f; --muted:#4a5752; --bg:#eef2f0; --line:#c6d0cb;
+  --green:#1c5642; --green-d:#11382b; --card:#ffffff;
+  --warn-bg:#fff4d6; --warn-ink:#4a2e00; --warn-line:#7a5200;
+  --err:#9b1c1c; --focus:#0a5c8a;
+  --fs:17px;
+}
+html.ac{
+  --ink:#ffffff; --muted:#e8e8e8; --bg:#000000; --line:#9a9a9a;
+  --green:#005a3c; --green-d:#ffffff; --card:#101010;
+  --warn-bg:#2b2000; --warn-ink:#ffe08a; --warn-line:#ffd23f;
+  --err:#ff8080; --focus:#ffd23f;
+}
+html.big{--fs:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;font-size:var(--fs);line-height:1.4}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 18px 30px;background:var(--bg)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:60px;border-bottom:2px solid var(--line);margin:0 -18px 16px;padding:0 18px;background:var(--card)}
+.brand{font-weight:700;font-size:1.05em;line-height:1.15}
+.brand small{display:block;font-weight:500;font-size:.72em;color:var(--muted)}
+.tools{display:flex;gap:6px}
+.icon{width:44px;height:44px;border-radius:9px;border:2px solid var(--green);background:var(--card);color:var(--ink);font-size:1em;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.icon[aria-pressed="true"]{background:var(--green);color:var(--green-d)}
+h1{font-size:1.35em;line-height:1.15;font-weight:700;margin-bottom:6px}
+h2{font-size:1.05em;font-weight:700;margin:0 0 8px}
+p.hello{color:var(--muted);margin-bottom:18px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;min-width:44px;padding:0 16px;border-radius:10px;font-weight:700;font-size:1em;border:2px solid var(--green);background:var(--card);color:var(--green-d);cursor:pointer;width:100%;text-align:center}
+.btn.primary{background:var(--green);color:#ffffff}
+.btn.big{min-height:76px;font-size:1.15em}
+.btn.small{min-height:44px;width:auto;padding:0 12px;font-size:.85em;font-weight:700}
+.btn.sair{min-height:56px;padding:0 18px;font-size:.9em}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.icon:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+.notice{display:flex;gap:10px;background:var(--warn-bg);border:3px solid var(--warn-line);border-left-width:10px;border-radius:8px;padding:14px;color:var(--warn-ink);margin-bottom:14px}
+.notice b{display:block}
+.notice span{font-size:.88em}
+.notice .perda{display:block;margin-top:8px;font-weight:700;font-size:1.05em}
+.ok{background:#e2f2ea;border-color:#2c7a58;color:#0f3d2a}
+html.ac .ok{background:#032;border-color:#0a0;color:#9ff}
+label{display:block;font-weight:700;margin-bottom:6px}
+.field{margin-bottom:16px}
+select,input{width:100%;min-height:56px;border:2px solid #6f7f79;border-radius:10px;background:var(--card);padding:0 12px;font-size:1em;color:var(--ink);font-family:inherit}
+html.ac select,html.ac input{border-color:#ddd}
+.err{margin-top:6px;font-size:.88em;color:var(--err);font-weight:700}
+.help{margin-top:5px;font-size:.86em;color:var(--muted)}
+.stock{margin:-6px 0 18px;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 12px}
+.fat{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:var(--card);border:3px solid var(--green);border-radius:10px;padding:14px;margin-bottom:16px}
+.fat span{font-weight:700;font-size:1em}
+.fat b{font-size:1.5em;color:var(--green-d)}
+html.ac .fat b{color:#ffffff}
+table{width:100%;border-collapse:collapse;font-size:.94em}
+th{text-align:left;color:var(--muted);font-size:.82em;padding:6px 0;border-bottom:2px solid var(--ink)}
+td{padding:9px 0;border-bottom:1px solid var(--line)}
+.n{text-align:right}th.n{text-align:right}
+.sep{height:2px;background:var(--line);margin:18px 0}
+.low div{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.94em}
+.low span{color:var(--muted);text-align:right}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1;padding:0 6px;font-size:.9em}
+.row3{display:flex;gap:8px;margin-top:8px}.row3 .btn{flex:1;padding:0 6px;font-size:.85em}
+.screen{display:none}.screen.on{display:block}
+#msg{margin-bottom:14px}
+.login{max-width:380px;margin:0 auto;padding-top:40px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen on" id="login" aria-label="Entrar">
+  <div class="login">
+    <h1>ZoneStock</h1>
+    <p class="hello">Loris Adega — controle de preço e estoque</p>
+    <div class="field">
+      <label for="u">Usuário</label>
+      <input id="u" value="flavio" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="s">Senha</label>
+      <input id="s" type="password" value="demo1234" autocomplete="current-password">
+    </div>
+    <button class="btn primary big" onclick="login()">Entrar</button>
+    <p class="help" style="margin-top:14px">Protótipo de demonstração: os dados são fictícios e ficam apenas neste navegador.</p>
+  </div>
+</section>
+
+<section class="screen" id="t1" aria-label="Menu inicial">
+  <header class="top">
+    <div class="brand">ZoneStock<small>Loris Adega</small></div>
+    <div class="tools">
+      <button class="icon" id="btnContraste" aria-pressed="false" title="Alto contraste" onclick="toggleContraste()">◐</button>
+      <button class="icon" id="btnFonte" aria-pressed="false" title="Fonte ampliada" onclick="toggleFonte()">A+</button>
+      <button class="btn small sair" onclick="sair()">Sair</button>
+    </div>
+  </header>
+  <div id="msg" class="notice ok" role="status" hidden><div><b>Venda registrada</b><span id="msgTxt"></span></div>
+    <button class="btn small" id="btnDesfazer" onclick="desfazer()" hidden>Desfazer venda</button></div>
+  <h1>Olá, Flavio</h1>
+  <p class="hello">O que você quer fazer agora?</p>
+  <nav class="stack" aria-label="Ações principais">
+    <button class="btn primary big" onclick="newSale()">Registrar venda</button>
+    <button class="btn" onclick="go('t2')">Cadastrar produto</button>
+    <button class="btn" onclick="go('t2')">Entrada de mercadoria</button>
+    <button class="btn" onclick="showSummary(false)">Resumo do dia</button>
+  </nav>
+  <div class="sep"></div>
+  <div class="notice" role="status"><div><b>⚠ <span id="lowCount">2</span> produtos com estoque baixo</b><span id="lowNames">Energético 250 ml e Seda Slim</span></div></div>
+</section>
+
+<section class="screen" id="t2" aria-label="Registrar venda">
+  <header class="top">
+    <button class="btn small" onclick="go('t1')">‹ Início</button>
+    <div class="brand">ZoneStock</div>
+  </header>
+  <h1 style="margin-bottom:16px">Registrar venda</h1>
+  <div class="field">
+    <label for="prod">Produto</label>
+    <select id="prod" onchange="onProd()"></select>
+    <div class="err" id="e1" hidden></div>
+  </div>
+  <p class="stock" id="st" hidden></p>
+  <div class="field">
+    <label for="qtd">Quantidade</label>
+    <input id="qtd" inputmode="numeric" autocomplete="off">
+    <div class="help" id="h1">Use um número inteiro.</div>
+    <div class="err" id="e2" hidden></div>
+  </div>
+  <div class="field">
+    <label for="pr">Preço de venda (por unidade, em R$)</label>
+    <input id="pr" inputmode="decimal" autocomplete="off">
+    <div class="help">Custo de compra do produto: <span id="custoInfo">—</span></div>
+    <div class="err" id="e3" hidden></div>
+  </div>
+  <div class="stack" style="margin-top:22px">
+    <button class="btn primary" style="min-height:64px;font-size:1.1em" onclick="registrar()">Registrar venda</button>
+    <button class="btn" onclick="go('t1')">Voltar</button>
+  </div>
+</section>
+
+<section class="screen" id="t3" aria-label="Alertas e resultados">
+  <header class="top">
+    <button class="btn small" onclick="go('t1')">‹ Início</button>
+    <div class="brand">ZoneStock</div>
+  </header>
+  <div id="alerta"></div>
+  <div class="fat"><span>Faturamento do dia</span><b id="fat">R$ 74,00</b></div>
+  <h2>Resumo do dia</h2>
+  <table><thead><tr><th>Produto</th><th class="n">Qtd.</th><th class="n">Valor</th></tr></thead>
+  <tbody id="resBody"></tbody></table>
+  <div class="sep"></div>
+  <h2>Estoque baixo</h2>
+  <div class="low" id="lowList"></div>
+</section>
+
+</div>
+<script>
+var P=[
+ {n:"Energético 250 ml",cat:"Bebidas",c:7.50,p:6.90,min:5,est:5},
+ {n:"Cerveja lata 350 ml",cat:"Cervejas",c:3.20,p:4.50,min:10,est:24},
+ {n:"Água mineral 500 ml",cat:"Bebidas",c:1.50,p:2.50,min:12,est:30},
+ {n:"Seda Slim",cat:"Sedas",c:6.00,p:9.00,min:10,est:3}
+];
+var $=function(i){return document.getElementById(i)};
+var vendas=[{n:"Cerveja lata 350 ml",q:12,v:4.50,t:3.20},{n:"Água mineral 500 ml",q:8,v:2.50,t:1.50}];
+var ultima=null;
+function go(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$(id).classList.add("on");$("msg").hidden=true;window.scrollTo(0,0)}
+function login(){go("t1");montaProdutos();atualizaMenu()}
+function sair(){go("login")}
+function toggleContraste(){var h=document.documentElement;h.classList.toggle("ac");$("btnContraste").setAttribute("aria-pressed",h.classList.contains("ac"))}
+function toggleFonte(){var h=document.documentElement;h.classList.toggle("big");$("btnFonte").setAttribute("aria-pressed",h.classList.contains("big"))}
+function montaProdutos(){var s=$("prod");s.innerHTML='<option value="">Escolha um produto</option>';P.forEach(function(x,i){var o=document.createElement("option");o.value=i;o.textContent=x.n;s.appendChild(o)})}
+function onProd(){var v=$("prod").value,s=$("st"),c=$("custoInfo");
+ if(v===""){s.hidden=true;c.textContent="—";return}
+ var p=P[v];s.textContent="Estoque atual: "+p.est+" unidades";s.hidden=false;
+ c.textContent="R$ "+p.c.toFixed(2).replace(".",",");
+ $("h1").textContent="Use um número inteiro, de 1 a "+p.est+"."}
+function err(id,t){var e=$(id);e.textContent="⚠ "+t;e.hidden=false}
+function registrar(){
+ ["e1","e2","e3"].forEach(function(i){$(i).hidden=true});
+ var v=$("prod").value,q=parseInt($("qtd").value,10),pr=parseFloat(($("pr").value||"").replace(",","."));
+ var ok=true;
+ if(v===""){err("e1","Escolha o produto vendido.");ok=false}
+ if(!(q>0)){err("e2","A quantidade precisa ser maior que zero.");ok=false}
+ else if(v!==""&&q>P[v].est){err("e2","Só há "+P[v].est+" unidades em estoque.");ok=false}
+ if(!(pr>0)){err("e3","Informe o preço de venda, maior que zero.");ok=false}
+ if(!ok)return;
+ var p=P[v];
+ if(pr<p.c){
+   var perda=((p.c-pr)*q);
+   $("alerta").innerHTML='<div class="notice" role="alert" style="margin-bottom:14px"><div><b>⚠ Atenção: preço abaixo do custo</b>'+
+     '<span>Você informou R$ '+pr.toFixed(2).replace(".",",")+', mas o custo de compra é R$ '+p.c.toFixed(2).replace(".",",")+'.</span>'+
+     '<span class="perda">Perda desta venda: R$ '+perda.toFixed(2).replace(".",",")+'</span></div></div>'+
+     '<div class="row2"><button class="btn" onclick="go(\'t2\')">Corrigir preço</button>'+
+     '<button class="btn primary" onclick="confirmar()">Confirmar venda</button></div>'+
+     '<div class="row3"><button class="btn" onclick="confirmar()">Registrar mesmo assim</button>'+
+     '<button class="btn" onclick="go(\'t1\')">Cancelar e voltar</button></div><div class="sep"></div>';
+   mostraResumo();go("t3");
+ }else{confirmar()}
+}
+function confirmar(){var v=$("prod").value,q=parseInt($("qtd").value,10),pr=parseFloat(($("pr").value||"").replace(",","."));
+ var p=P[v];p.est-=q;ultima={n:p.n,q:q,v:pr};vendas.push({n:p.n,q:q,v:pr,t:p.c});
+ $("alerta").innerHTML="";
+ mostraResumo();atualizaMenu();go("t1");
+ var m=$("msg");m.firstElementChild.innerHTML="<b>Venda registrada</b><span>"+q+"x "+p.n+" — R$ "+(q*pr).toFixed(2).replace(".",",")+"</span>";
+ $("btnDesfazer").hidden=false;m.hidden=false}
+function desfazer(){if(!ultima)return;
+ var p=P.filter(function(x){return x.n===ultima.n})[0];var desc=ultima.n+" ("+ultima.q+" un.)";
+ p.est+=ultima.q;vendas.pop();ultima=null;$("btnDesfazer").hidden=true;
+ var m=$("msg");m.className="notice";m.firstElementChild.innerHTML="<b>Venda desfeita</b><span>A venda de "+desc+" foi removida e o estoque foi restaurado.</span>";
+ m.hidden=false;atualizaMenu()}
+function showSummary(al){if(!al)$("alerta").innerHTML="";mostraResumo();go("t3")}
+function mostraResumo(){
+ var b=$("resBody");b.innerHTML="";var tot=0;
+ vendas.forEach(function(x){tot+=x.q*x.v;
+  b.innerHTML+='<tr><td>'+x.n+'</td><td class="n">'+x.q+'</td><td class="n">R$ '+(x.q*x.v).toFixed(2).replace(".",",")+'</td></tr>'});
+ $("fat").textContent="R$ "+tot.toFixed(2).replace(".",",");
+ var l=$("lowList");l.innerHTML="";
+ P.forEach(function(p){if(p.est<=p.min)l.innerHTML+='<div><div>'+p.n+'</div><span>'+p.est+' un. · mínimo '+p.min+'</span></div>'})}
+function atualizaMenu(){
+ var lows=P.filter(function(p){return p.est<=p.min});
+ $("lowCount").textContent=lows.length;
+ $("lowNames").textContent=lows.map(function(p){return p.n}).join(", ")}
+function newSale(){montaProdutos();$("prod").value="";$("qtd").value="";$("pr").value="";
+ ["e1","e2","e3","st"].forEach(function(i){$(i).hidden=true});$("custoInfo").textContent="—";go("t2")}
+</script>
+</body></html>
