@@ -1,0 +1,48 @@
+name: Monitoramento
+
+on:
+  schedule:
+    # a cada 30 minutos
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  verificar-disponibilidade:
+    name: Verifica disponibilidade do ZoneStock
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verificar resposta HTTP
+        run: |
+          URL="https://felipehenriquesilva.github.io/zonestock/"
+          echo "Verificando $URL"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$URL" || echo "000")
+          echo "Status HTTP: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "::error::Aplicacao fora do ar (HTTP $STATUS). O ZoneStock esta com status DOWN."
+            exit 1
+          fi
+          echo "Aplicacao respondendo normalmente."
+
+      - name: Verificar conteudo essencial da tela inicial
+        run: |
+          URL="https://felipehenriquesilva.github.io/zonestock/"
+          CORPO=$(curl -s --max-time 20 "$URL")
+          if echo "$CORPO" | grep -q "ZoneStock" && echo "$CORPO" | grep -q "Registrar venda"; then
+            echo "Conteudo esperado encontrado: a tela inicial do ZoneStock foi servida corretamente."
+          else
+            echo "::error::A pagina respondeu, mas sem o conteudo esperado da tela inicial do ZoneStock."
+            exit 1
+          fi
+
+      - name: Verificar a esteira de testes
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Rodar os testes para confirmar integridade
+        run: |
+          python -m pip install --upgrade pip
+          pip install coverage
+          python -m coverage run -m unittest discover -s tests -t . -v
+          python -m coverage report -m
